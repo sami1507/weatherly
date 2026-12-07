@@ -19,12 +19,26 @@ export default function Daily({ data }) {
               <span className="d-icon" aria-hidden="true" title={describe(daily.weather_code[i]).label}>
                 {describe(daily.weather_code[i]).icon}
               </span>
-              <span className="d-rain">{rain >= 20 ? `💧${rain}%` : ''}</span>
-              <span className="d-low">{fmtTemp(daily.temperature_2m_min[i])}</span>
+              <span className="visually-hidden">{describe(daily.weather_code[i]).label},</span>
+              <span className="d-rain">
+                {rain >= 20 && (
+                  <>
+                    <span aria-hidden="true">💧</span>
+                    {rain}%<span className="visually-hidden"> chance of rain,</span>
+                  </>
+                )}
+              </span>
+              <span className="d-low">
+                <span className="visually-hidden">low </span>
+                {fmtTemp(daily.temperature_2m_min[i])}
+              </span>
               <span className="bar" aria-hidden="true">
                 <span className="bar-fill" style={{ left: `${lo}%`, width: `${Math.max(hi - lo, 6)}%` }} />
               </span>
-              <span className="d-high">{fmtTemp(daily.temperature_2m_max[i])}</span>
+              <span className="d-high">
+                <span className="visually-hidden">high </span>
+                {fmtTemp(daily.temperature_2m_max[i])}
+              </span>
             </li>
           );
         })}

@@ -92,10 +92,15 @@ export default function App() {
           </div>
         )}
 
-        {status !== 'error' && !forecast && <div className="panel skeleton tall" aria-busy="true" />}
+        {status !== 'error' && !forecast && <div className="panel skeleton tall" aria-hidden="true" />}
+
+        <p className="visually-hidden" role="status">
+          {status === 'loading' ? `Loading the forecast for ${cityLabel(city)}…` : ''}
+          {status === 'ready' ? `Showing the forecast for ${cityLabel(city)}.` : ''}
+        </p>
 
         {status !== 'error' && forecast && (
-          <main className={`content${status === 'loading' ? ' is-refreshing' : ''}`}>
+          <main className={`content${status === 'loading' ? ' is-refreshing' : ''}`} aria-busy={status === 'loading'}>
             <Current data={forecast} place={cityLabel(city)} units={units} />
             <Hourly data={forecast} />
             <div className="two-col">
