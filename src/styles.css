@@ -5,21 +5,37 @@
   --panel: rgba(255, 255, 255, 0.16);
   --panel-border: rgba(255, 255, 255, 0.28);
   --text: #ffffff;
-  --muted: rgba(255, 255, 255, 0.76);
+  --muted: rgba(255, 255, 255, 0.9);
+  --ring: rgba(255, 255, 255, 0.55);
+  --raise: rgba(255, 255, 255, 0.08); /* the "now" hour and detail tiles */
+}
+
+/* Bright skies (clear day, cloud, snow, fog) take dark text: white on them was
+   1.2–2.7:1. Every other theme keeps white text on a deep enough gradient. */
+.scene[data-theme='clear-day'],
+.scene[data-theme='cloudy'],
+.scene[data-theme='snow'],
+.scene[data-theme='fog'] {
+  --panel: rgba(255, 255, 255, 0.3);
+  --panel-border: rgba(255, 255, 255, 0.5);
+  --text: #0e1a2b;
+  --muted: rgba(14, 26, 43, 0.86);
+  --ring: rgba(14, 26, 43, 0.55);
+  --raise: rgba(255, 255, 255, 0.28);
 }
 
 .scene[data-theme='clear-day'] { --g1: #2e8bff; --g2: #4fd1ff; }
-.scene[data-theme='clear-night'] { --g1: #0b1030; --g2: #2b2f77; }
-.scene[data-theme='cloudy'] { --g1: #5f7a98; --g2: #9db4cc; }
-.scene[data-theme='cloudy-night'] { --g1: #1c2433; --g2: #3d4a63; }
-.scene[data-theme='rain'] { --g1: #2f4a66; --g2: #5d7b99; }
-.scene[data-theme='rain-night'] { --g1: #111a28; --g2: #2a3b52; }
-.scene[data-theme='storm'] { --g1: #2b2640; --g2: #5a4f78; }
-.scene[data-theme='storm-night'] { --g1: #120f20; --g2: #3a3156; }
+.scene[data-theme='clear-night'] { --g1: #0b1030; --g2: #262a6a; }
+.scene[data-theme='cloudy'] { --g1: #6a86a4; --g2: #a6bcd2; }
+.scene[data-theme='cloudy-night'] { --g1: #182030; --g2: #2c374b; }
+.scene[data-theme='rain'] { --g1: #22384f; --g2: #2c4259; }
+.scene[data-theme='rain-night'] { --g1: #111a28; --g2: #24344a; }
+.scene[data-theme='storm'] { --g1: #262138; --g2: #3f3759; }
+.scene[data-theme='storm-night'] { --g1: #120f20; --g2: #322a4b; }
 .scene[data-theme='snow'] { --g1: #7fa2c4; --g2: #cfe3f5; }
-.scene[data-theme='snow-night'] { --g1: #26364d; --g2: #5a7391; }
+.scene[data-theme='snow-night'] { --g1: #22314a; --g2: #304359; }
 .scene[data-theme='fog'] { --g1: #7d8793; --g2: #b7bfc8; }
-.scene[data-theme='fog-night'] { --g1: #2a3039; --g2: #4d5663; }
+.scene[data-theme='fog-night'] { --g1: #262b33; --g2: #353c47; }
 
 * {
   box-sizing: border-box;
@@ -63,7 +79,7 @@ h2 {
   position: absolute;
   border-radius: 50%;
   filter: blur(70px);
-  opacity: 0.45;
+  opacity: 0.32; /* brighter glows washed out the text over them */
   pointer-events: none;
   animation: float 16s ease-in-out infinite alternate;
 }
@@ -115,7 +131,30 @@ h2 {
 }
 
 .search-field:focus-within {
-  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.35);
+  box-shadow: 0 0 0 3px var(--ring);
+}
+
+/* One visible focus ring that works on every weather background. */
+.scene :focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.search-field input:focus-visible {
+  outline: none; /* the field's own ring (above) shows focus */
+}
+
+/* Read by screen readers, not shown. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .search-field input {
@@ -166,9 +205,16 @@ h2 {
   background: #e8f0ff;
 }
 
-.suggestions .note {
-  color: #6b7288;
-  cursor: default;
+.suggestions-note {
+  position: absolute;
+  inset: calc(100% + 8px) 0 auto 0;
+  z-index: 10;
+  margin: 0;
+  padding: 16px 18px;
+  color: #4a5168;
+  background: rgba(255, 255, 255, 0.97);
+  border-radius: 14px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.3);
 }
 
 .segmented {
@@ -186,13 +232,12 @@ h2 {
   border: 0;
   border-radius: 9px;
   font-weight: 600;
-  opacity: 0.75;
+  color: var(--muted);
 }
 
 .segmented .active {
   background: rgba(255, 255, 255, 0.92);
   color: #1c2233;
-  opacity: 1;
 }
 
 .chips {
@@ -262,6 +307,7 @@ h2 {
 .place {
   margin: 0 0 4px;
   font-size: 1.05rem;
+  font-weight: 500;
   color: var(--muted);
 }
 
@@ -305,6 +351,7 @@ h2 {
 /* ---------- hourly ---------- */
 .hours {
   display: flex;
+  border-radius: 16px; /* so the focus ring follows the strip's shape */
   gap: 8px;
   margin: 0;
   padding: 0 0 6px;
@@ -326,7 +373,8 @@ h2 {
 }
 
 .hours li.now {
-  background: rgba(255, 255, 255, 0.22);
+  background: var(--raise);
+  box-shadow: inset 0 0 0 1px var(--panel-border);
 }
 
 .h-time { font-size: 0.82rem; color: var(--muted); }
@@ -387,13 +435,13 @@ h2 {
 
 .detail {
   padding: 12px 14px;
-  background: rgba(255, 255, 255, 0.12);
+  background: var(--raise);
   border-radius: 14px;
 }
 
 .detail dt {
   font-size: 0.78rem;
-  color: var(--muted);
+  color: var(--text); /* small labels low on the page need full-strength text */
 }
 
 .detail dd {

@@ -7,7 +7,10 @@ export default function Current({ data, place, units }) {
   return (
     <section className="panel hero">
       <div className="hero-main">
-        <p className="place">📍 {place}</p>
+        <h1 className="place">
+          <span aria-hidden="true">📍 </span>
+          {place}
+        </h1>
         <div className="temp">
           {fmtTemp(current.temperature_2m)}
           <span className="unit">{UNITS[units].tempLabel.slice(1)}</span>

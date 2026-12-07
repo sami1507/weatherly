@@ -10,6 +10,7 @@ export default function SearchBox({ onSelect }) {
   const [active, setActive] = useState(-1);
   const wrapper = useRef(null);
   const listId = useId();
+  const optionId = (i) => `${listId}-option-${i}`;
 
   // Debounced search; the previous request is cancelled when the user keeps typing.
   useEffect(() => {
@@ -93,8 +94,10 @@ export default function SearchBox({ onSelect }) {
         <input
           type="search"
           role="combobox"
-          aria-expanded={open}
+          aria-expanded={open && results.length > 0}
           aria-controls={listId}
+          aria-autocomplete="list"
+          aria-activedescendant={open && active >= 0 ? optionId(active) : undefined}
           aria-label="Search for a city"
           placeholder="Search for a city…"
           value={query}
@@ -107,11 +110,12 @@ export default function SearchBox({ onSelect }) {
         </button>
       </div>
 
-      {open && (results.length > 0 || message) && (
-        <ul className="suggestions" id={listId} role="listbox">
+      {open && results.length > 0 && (
+        <ul className="suggestions" id={listId} role="listbox" aria-label="Matching cities">
           {results.map((city, i) => (
             <li
               key={city.id}
+              id={optionId(i)}
               role="option"
               aria-selected={i === active}
               className={i === active ? 'active' : ''}
@@ -121,9 +125,13 @@ export default function SearchBox({ onSelect }) {
               {cityLabel(city)}
             </li>
           ))}
-          {message && <li className="note">{message}</li>}
         </ul>
       )}
+      {open && message && <p className="suggestions-note">{message}</p>}
+      {/* Announces how many cities matched, or why none did. */}
+      <p className="visually-hidden" role="status">
+        {open && (message || (results.length ? `${results.length} ${results.length === 1 ? 'city' : 'cities'} found` : ''))}
+      </p>
     </div>
   );
 }
